@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Aesthetic AES Chat</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f9d6e5, #d6eaf8, #e8f6f3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 20px;
+      color: #444;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .chat-box {
+      width: 90%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: 20px 0;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s ease;
+    }
+
+    .chat-box:hover {
+      transform: scale(1.01);
+    }
+
+    .chat-header {
+      background: linear-gradient(45deg, #ffb6c1, #f6d365);
+      color: #333;
+      padding: 15px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+      border-bottom: 1px solid #eee;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .msg {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 15px;
+      margin: 6px 0;
+      font-size: 14px;
+      position: relative;
+      word-wrap: break-word;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .sentA { background: #d4f8d4; align-self: flex-end; }
+    .sentB { background: #cce5ff; align-self: flex-end; }
+    .received { background: #f0f0f0; align-self: flex-start; }
+
+    .time {
+      font-size: 11px;
+      color: #777;
+      margin-left: 8px;
+    }
+
+    .input-area {
+      display: flex;
+      border-top: 1px solid #ddd;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .input-area input:focus {
+      border-color: #ff91a4;
+      box-shadow: 0 0 5px #ff91a4;
+    }
+
+    .input-area button {
+      background: linear-gradient(45deg, #ff91a4, #f6d365);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-left: 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .input-area button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .process-box {
+      width: 90%;
+      max-width: 600px;
+      background: #fffbea;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      font-family: monospace;
+      border-left: 6px solid #ffb347;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌸 AES Algorithm Chat-Box 🌸</h1>
+
+  <!-- User A -->
+  <div class="chat-box">
+    <div class="chat-header">User A</div>
+    <div class="messages" id="messagesA"></div>
+    <div class="input-area">
+      <input type="text" id="inputA" placeholder="Type A's message...">
+      <button onclick="sendMessage('A')">Send</button>
+    </div>
+  </div>
+
+  <!-- User B -->
+  <div class="chat-box">
+    <div class="chat-header">User B</div>
+    <div class="messages" id="messagesB"></div>
+    <div class="input-area">
+      <input type="text" id="inputB" placeholder="Type B's message...">
+      <button onclick="sendMessage('B')">Send</button>
+    </div>
+  </div>
+
+  <!-- AES Process Box -->
+  <div class="process-box" id="processBox">
+    🔐 <b>AES Encryption/Decryption Process</b><br><br>
+    Plaintext: <br>
+    Encrypted: <br>
+    Decrypted: <br>
+  </div>
+
+  <script>
+    const secretKey = "MySecretKey123"; 
+
+    function sendMessage(sender) {
+      let msgInput = document.getElementById("input" + sender);
+      let message = msgInput.value.trim();
+      if (!message) return;
+
+      let encrypted = CryptoJS.AES.encrypt(message, secretKey).toString();
+      let bytes = CryptoJS.AES.decrypt(encrypted, secretKey);
+      let decrypted = bytes.toString(CryptoJS.enc.Utf8);
+
+      displayMessage(sender, message, "sent");
+
+      if (sender === "A") {
+        displayMessage("B", decrypted, "received");
+      } else {
+        displayMessage("A", decrypted, "received");
+      }
+
+      document.getElementById("processBox").innerHTML =
+        `🔐 <b>AES Encryption/Decryption Process</b><br><br>
+        Plaintext: ${message}<br>
+        Encrypted: ${encrypted}<br>
+        Decrypted: ${decrypted}<br>`;
+
+      msgInput.value = "";
+    }
+
+    function displayMessage(user, text, type) {
+      let msgContainer = document.getElementById("messages" + user);
+      let div = document.createElement("div");
+
+      if (type === "sent") {
+        div.className = (user === "A") ? "msg sentA" : "msg sentB";
+      } else {
+        div.className = "msg received";
+      }
+
+      let time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      div.innerHTML = `${text} <span class="time">${time}</span>`;
+      msgContainer.appendChild(div);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+  </script>
+
+</body>
+</html>
